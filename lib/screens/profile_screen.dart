@@ -9,7 +9,10 @@ class ProfileScreen extends StatelessWidget {
     'email': 'rakoto@gmail.com',
     'contact': '0344450043',
     'ville': 'Antananarivo',
-    'dateNaissance': '1 janvier 1998'
+    'dateNaissance': '1 janvier 1998',
+    'note': 3, // Note sur 5
+    'totalSignalements': 24,
+    'badges': 5,
   };
 
   ProfileScreen({super.key});
@@ -71,9 +74,30 @@ class ProfileScreen extends StatelessWidget {
     // Navigator.push(context, MaterialPageRoute(builder: (context) => ChangePasswordScreen()));
   }
 
+  void _viewReportHistory(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Redirection vers l\'historique des signalements'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+    // Navigator.push(context, MaterialPageRoute(builder: (context) => ReportHistoryScreen()));
+  }
+
+  void _viewBadges(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Redirection vers les badges obtenus'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+    // Navigator.push(context, MaterialPageRoute(builder: (context) => BadgesScreen()));
+  }
+
   @override
   Widget build(BuildContext context) {
     const Color secondaryColor = Color.fromRGBO(53, 129, 135, 1);
+    const Color primaryColor = Color.fromRGBO(53, 129, 135, 1);
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
@@ -169,6 +193,24 @@ class ProfileScreen extends StatelessWidget {
                             color: Colors.grey[600],
                           ),
                         ),
+                        const SizedBox(height: 15),
+
+                        // Note du profil avec étoiles
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _buildStarRating(userData['note']),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${userData['note']}/5',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 20),
 
                         // Informations personnelles
@@ -189,6 +231,46 @@ class ProfileScreen extends StatelessWidget {
                         _buildInfoItem(Icons.location_city, 'Ville', userData['ville']),
                         _buildInfoItem(Icons.cake, 'Date de naissance', userData['dateNaissance']),
                         _buildInfoItem(Icons.person, 'Nom complet', '${userData['prenom']} ${userData['nom']}'),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Section Historique et Badges
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        // Historique des signalements
+                        _buildProfileLink(
+                          context,
+                          icon: Icons.history,
+                          title: 'Historique des signalements',
+                          subtitle: '${userData['totalSignalements']} signalements effectués',
+                          onTap: () => _viewReportHistory(context),
+                        ),
+                        const SizedBox(height: 15),
+
+                        // Badges obtenus
+                        _buildProfileLink(
+                          context,
+                          icon: Icons.emoji_events,
+                          title: 'Badges obtenus',
+                          subtitle: '${userData['badges']} badges collectés',
+                          onTap: () => _viewBadges(context),
+                        ),
                       ],
                     ),
                   ),
@@ -367,6 +449,68 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // Méthode pour construire la notation par étoiles
+  Widget _buildStarRating(int rating) {
+    return Row(
+      children: List.generate(5, (index) {
+        return Icon(
+          index < rating ? Icons.star : Icons.star_border,
+          color: Colors.amber,
+          size: 24,
+        );
+      }),
+    );
+  }
+
+  // Méthode pour construire un lien de profil
+  Widget _buildProfileLink(BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.grey[300]!),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: const Color.fromRGBO(53, 129, 135, 1), size: 28),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+          ],
+        ),
       ),
     );
   }
